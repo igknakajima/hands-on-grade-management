@@ -63,7 +63,7 @@ StudentとExamはGradeを介し多対多。StudentとSchoolはApplicationを介�
 
 ## 4. 技術構成・信頼境界（Q3採用方針）
 
-GitHub（公開、ソースのみ）→管理者による承認済みデプロイ→Render Free（Singapore候補、Python/FastAPI、HTML/JavaScript/Chart.js）→Neon Free（Singapore、PostgreSQL）。ローカル実装は外部接続なし、合成fixtureのサービス試験を先行。PostgreSQL固有の制約は許可されたPostgreSQL環境で確認し、別DBの代替を実証扱いしない。
+GitHub（公開、ソースのみ）→管理者による承認済みデプロイ→Render Free（Singapore候補、Python/FastAPI、HTML/JavaScript/Chart.js）→Neon Free（Singapore、PostgreSQL）。E0のローカルコード作成は外部接続なし。合成fixtureのサービス試験の主証拠は許可済みE1 CIで生成し、E0の許可済み補助検査とは区別する。PostgreSQL固有の制約は許可されたPostgreSQL環境で確認し、別DBの代替を実証扱いしない。
 
 ```mermaid
 flowchart TD
@@ -128,7 +128,7 @@ flowchart TD
 
 - すべてJSON（GET /はHTML、logout成功は本文なし）。成功形：loginは {role}、studentsは {students:[{student_id,display_name}]}、gradesは {grades:[{exam_id,exam_date,subject,score}]}、trendは {points:[{exam_id,date,score}]}、pass-ratesは {school_id,year,passed,decided,rate}。日付YYYY-MM-DD、一覧はID昇順、gradesは日付→exam_id→subject昇順。rateは数値またはnull、小数1桁で表示。
 - 認証前に業務データを読まない。認証済みでも権限外・不存在生徒IDは403（同一エラー形）。認可された入力に対してsubjectは上記2値、yearは1900〜2100の整数、学校ID形式不正は422、存在しない学校IDは404。エラーは {error:code} のみ。401=UNAUTHENTICATED、403=FORBIDDEN、404=NOT_FOUND、422=INVALID_INPUT、429=RATE_LIMITED、503=UNAVAILABLE。未知のloginや誤PWは共に401。FastAPIの既定エラー詳細を公開しない。認証情報やDB例外は応答・ログに含めない。
-- login/logout POSTではOriginが構成済み正規HTTPSオリジンと完全一致することを先に検査（欠落も403）。Cookie名 session、Secure、HttpOnly、SameSite=Lax、Path=/、Domain指定なし、Max-Age=28800。ログイン成功ごとに新規トークン、提示された旧セッションは失効。logoutでは現在セッションを失効しCookie削除。期限は now >= expires_at で失効、延長しない。全読取APIでactiveと現在の役割・関連を検査。E0は合成HTTPS origin/時計で確認し、実TLSの証明としない。
+- login/logout POSTではOriginが構成済み正規HTTPSオリジンと完全一致することを先に検査（欠落も403）。Cookie名 session、Secure、HttpOnly、SameSite=Lax、Path=/、Domain指定なし、Max-Age=28800。ログイン成功ごとに新規トークン、提示された旧セッションは失効。logoutでは現在セッションを失効しCookie削除。期限は now >= expires_at で失効、延長しない。全読取APIでactiveと現在の役割・関連を検査。E1は合成HTTPS origin/時計で確認し、実TLSの証明としない。
 - 参照SQLは固定テンプレート・bind parameter。業務データ読取と技術セッション/制限表の更新権限を分離し、Migration/seed主体は別。GET APIでは業務・技術表の更新なし。ログは非機密の操作種別・結果・時刻のみ。障害は503に変換、無断再試行なし。
 - UIは同一オリジンでAPI利用、データ表示には安全なテキスト描画を使用し未検証HTMLを挿入しない。認証/閲覧拒否時に以前の表示を消去し、空・0点・0%・対象なし・障害を区別。Chart.jsは固定資材から供給する候補（外部CDNへの依存は追加判断）。アプリ起動に実DB接続が必要な場合の起動条件はE2許可で確定。
 
