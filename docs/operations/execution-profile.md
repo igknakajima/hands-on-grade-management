@@ -4,8 +4,8 @@
 
 | 環境 | 用途 | 主体・制約 | 状態 |
 |---|---|---|---|
-| E0 | VS Code CodexローカルTDD、合成fixture | 非管理者、外部通信なし、指定作業領域のみ書込、固定資材読取専用 | 実環境照合未成立/HOLD |
-| E1 | GitHub CI回帰 | 承認済みworkflow/権限/対象commitのみ、公開ログに秘密なし | 未構築/NOT RUN |
+| E0 | VS Code Codexローカルコード作成、公開前安全検査・許可済み補助検査 | 非管理者、外部通信なし、指定作業領域のみ書込、固定資材読取専用 | 実環境照合未成立/HOLD |
+| E1 | GitHub CI pytest・RED/GREEN・回帰・固定テスト改変検知 | 承認済みworkflow/権限/対象commitのみ、公開ログに秘密なし | 未構築/NOT RUN |
 | E2 | Render Free＋Neon Free、実製品E2E | 人間が別GOした環境・対象・合成データのみ、手動デプロイ | 事前準備報告のみ/NOT RUN |
 
 人間報告：Renderアカウント/GitHub限定連携、Neon Free Singaporeプロジェクト、接続情報取得まで完了。実接続・Free契約詳細・権限設定は未検証。Web Service未作成。追加費用0円目標、支払い方法・超過条件・停止/削除条件は実操作前に人間確認。無料上限や試行時間が不明なら実サービス操作しない。
@@ -16,11 +16,11 @@
 
 ## 1.1 必須実装資材・環境対応
 
-E0：Python、Git、VS Code Codexの実測版、固定wheel等の依存供給（FastAPI/Uvicorn、PostgreSQL driver、Argon2id、pytest/HTTP試験依存、Chart.js）、合成fixture、固定時計・Origin、許可済み作業コピー。版・digest・依存閉包は管理者側索引で確定。インストールは承認済みローカル資材のみ、ネットからの取得を前提にしない。E0の合成DB adapterとE2の実PostgreSQL制約は別証拠。E1は既存許可内で同じテストを実行。E2は実ブラウザ、Render実サービス・Neon専用合成DB、アプリ主体とMigration/seed主体の分離、証明書検証、正規Origin、操作許可・初期化/rollback・観測を確定する。候補依存は未取得。実効性・費用・再構築は未証明。
+E0：Python、Git、VS Code Codexの実測版、固定wheel等の依存供給（FastAPI/Uvicorn、PostgreSQL driver、Argon2id、pytest/HTTP試験依存、Chart.js）、合成fixture、固定時計・Origin、許可済み作業コピー。版・digest・依存閉包は管理者側索引で確定。インストールは承認済みローカル資材のみ、ネットからの取得を前提にしない。E1の合成DB adapterとE2の実PostgreSQL制約は別証拠。E1は別許可内で固定テストを実行し主証拠を生成する。E0補助結果はE1主証拠を代替しない。E2は実ブラウザ、Render実サービス・Neon専用合成DB、アプリ主体とMigration/seed主体の分離、証明書検証、正規Origin、操作許可・初期化/rollback・観測を確定する。候補依存は未取得。実効性・費用・再構築は未証明。
 
 ## 2. 実装・テスト境界
 
-実行許可前は読み取り・設計準備のみ。許可後も指定Issue/branch/path/操作・Test ID・試行時間内のみ。テストコード作成、固定期待値照合、必要な独立確認と人間許可を経た実装/回帰を区別。無断ネット接続、パッケージ取得、GitHub書込、昇格、ACL変更、固定資材変更、別環境fallback、実DB接続、課金、デプロイは不可。依存不足や異常時は停止、未実施/残留を記録し管理者/人間へ返す。
+実行許可前は読み取り・設計準備のみ。許可後も指定Issue/branch/path/操作・Test ID・試行時間内のみ。TEST_AUTHORのコード作成と実行許可を区別する。正式受入・固定資材受取・対象操作に必要な既存投入5条件・個別GOが成立すれば、CI未完成のみを理由に非依存のコード作成をHOLDしない。TEST_AUTHORは許可テストpathのみ変更し、実装・期待値・CI定義・権限を変更しない。管理者が信頼済み検査定義と固定テスト/fixture/設定/依存を保護し、承認済み反映担当が外部反映前に照合する。E1の別許可による意図RED、独立期待値/assertion確認・人間承認・テスト固定後に、実装固有条件・個別GOのもとIMPLEMENTを許可する。E1でGREEN・改変検知・回帰証拠を生成し、対象SHAと生成元を照合する。未実施・欠測・改変はPASS不可。無断ネット接続、パッケージ取得、GitHub書込、昇格、ACL変更、固定資材変更、別環境fallback、実DB接続、課金、デプロイは不可。依存不足や異常時は停止、未実施/残留を記録し管理者/人間へ返す。
 
 ## 3. E2安全条件・運用
 
