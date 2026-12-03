@@ -1,5 +1,5 @@
 name: U2 CI
-run-name: U2 ${{ inputs.candidate_sha }} round ${{ inputs.round }}
+run-name: U2 ${{ inputs.go_id }} round ${{ inputs.round }} sha ${{ inputs.candidate_sha }}
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +17,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: u2-ci-7
   cancel-in-progress: false
@@ -32,8 +33,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Require approved main dispatch
+        working-directory: ${{ runner.temp }}
         run: |
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import datetime as dt, json, os, re
           def require(ok):
               if not ok:
@@ -58,28 +60,91 @@ jobs:
               require(start.utcoffset() == end.utcoffset() == dt.timedelta(0))
               require(start <= dt.datetime.now(dt.timezone.utc) < end <= start + dt.timedelta(minutes=180))
               require(re.fullmatch(r"python:[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}", c["image"]))
-              for k in ("lock_sha256","u1_cases_sha256"):
+              for k in ("lock_sha256","u1_cases_sha256","u2_cases_sha256"):
                   require(re.fullmatch(r"[0-9a-f]{64}", c[k]))
               if c["phase"] == "IMPLEMENT":
                   require(sha(c["fixed_test_sha"]) and c["fixed_test_tag"] == "u2-tests-v1")
-                  require(re.fullmatch(r"[0-9a-f]{64}", c["u2_cases_sha256"]))
+              require(c["evidence_contract"] == "fixed-assertion-v1")
           except (ValueError, TypeError, KeyError, AttributeError):
               raise SystemExit("STOP_INVALID_DISPATCH") from None
+          PY
+      - name: Reject duplicate or out-of-order dispatch history
+        working-directory: ${{ runner.temp }}
+        env:
+          HISTORY_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, pathlib, re, urllib.request
+          def require(ok):
+              if not ok:
+                  raise ValueError()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  raise ValueError()
+          try:
+              e = os.environ
+              c = json.loads(e["U2_RUN_CONFIG"])
+              endpoint = "https://api.github.com/repos/igknakajima/hands-on-grade-management/actions/workflows/u2-ci.yml/runs"
+              opener = urllib.request.build_opener(NoRedirect())
+              runs, total = [], None
+              for page in range(1, 11):
+                  request = urllib.request.Request(endpoint+"?event=workflow_dispatch&branch=main&per_page=100&page="+str(page),
+                      headers={"Authorization":"Bearer "+e["HISTORY_TOKEN"],"Accept":"application/vnd.github+json",
+                               "X-GitHub-Api-Version":"2022-11-28","User-Agent":"u2-ci-history"})
+                  with opener.open(request,timeout=15) as response:
+                      data = response.read(16*1024*1024+1)
+                  require(len(data) <= 16*1024*1024)
+                  payload = json.loads(data)
+                  require(type(payload["total_count"]) is int and 1 <= payload["total_count"] <= 1000)
+                  if total is None:
+                      total = payload["total_count"]
+                  require(payload["total_count"] == total and isinstance(payload["workflow_runs"],list))
+                  runs.extend(payload["workflow_runs"])
+                  if len(runs) >= total:
+                      break
+              require(len(runs) == total and len({r["id"] for r in runs}) == total)
+              prefix = "U2 "+e["GO_ID"]+" "
+              rounds = {}
+              for r in runs:
+                  title = r["display_title"]
+                  if not title.startswith(prefix):
+                      continue
+                  match = re.fullmatch(re.escape(prefix)+r"round ([0-3]) sha ([0-9a-f]{40})",title)
+                  require(match is not None)
+                  n, candidate = int(match[1]), match[2]
+                  require(n not in rounds and r["event"] == "workflow_dispatch" and r["head_branch"] == "main")
+                  require(r["head_sha"] == c["ci"] and r["run_attempt"] == 1 and r["actor"]["login"] == c["actor"])
+                  if n == int(e["ROUND"]):
+                      require(str(r["id"]) == e["GITHUB_RUN_ID"] and candidate == e["CANDIDATE"])
+                  else:
+                      require(r["status"] == "completed" and r["conclusion"] == "failure")
+                  rounds[n] = {"candidate":candidate,"run_id":r["id"]}
+              require(set(rounds) == set(range(int(e["ROUND"])+1)))
+              pathlib.Path(e["RUNNER_TEMP"],"u2-dispatch-history.json").write_text(json.dumps(rounds),encoding="utf-8")
+              print("DISPATCH_HISTORY_OK")
+          except (ValueError,TypeError,KeyError,AttributeError,OSError):
+              raise SystemExit("STOP_DISPATCH_HISTORY") from None
           PY
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ inputs.candidate_sha }}
+          path: candidate
           fetch-depth: 0
           persist-credentials: false
       - name: Verify candidate history and fixed inputs
+        working-directory: ${{ runner.temp }}
+        env:
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: "0"
         run: |
-          python3 - <<'PY'
-          import datetime as dt, hashlib, json, os, re, subprocess
+          python3 -I - <<'PY'
+          import datetime as dt, hashlib, json, os, pathlib, re, subprocess
           def require(ok):
               if not ok:
                   raise ValueError()
           def git(*args):
-              return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+              return subprocess.check_output(["git","-C",os.path.join(os.environ["GITHUB_WORKSPACE"],"candidate"),"-c","core.hooksPath=/dev/null","-c","core.fsmonitor=false",*args], stderr=subprocess.DEVNULL)
           def tree(rev):
               entries = {}
               for row in git("ls-tree", "-r", "-z", rev).split(b"\0"):
@@ -117,7 +182,7 @@ jobs:
               head = os.environ["CANDIDATE"]
               require(git("rev-parse", "HEAD").decode().strip() == head)
               ref = "refs/heads/"+c["branch"]
-              require(git("ls-remote", "--exit-code", "origin", ref).decode().strip().split() == [head, ref])
+              require(git("ls-remote", "--exit-code", "https://github.com/igknakajima/hands-on-grade-management.git", ref).decode().strip().split() == [head, ref])
               require(dt.datetime.now(dt.timezone.utc) < dt.datetime.fromisoformat(c["expires_utc"]))
               git("merge-base", "--is-ancestor", c["base"], c["ci"])
               delta(c["base"], c["ci"], {".github/workflows/u2-ci.yml"}, new_only=True, exact=True)
@@ -139,12 +204,14 @@ jobs:
                   chain = git("rev-list", "--reverse", fixed+".."+head).decode().split()
                   require(len(chain) == int(os.environ["ROUND"])+1 and chain[-1] == head)
                   previous = fixed
-                  for commit in chain:
+                  history = json.loads(pathlib.Path(os.environ["RUNNER_TEMP"],"u2-dispatch-history.json").read_text(encoding="utf-8"))
+                  for index, commit in enumerate(chain):
+                      require(history[str(index)]["candidate"] == commit)
                       require(parents(commit) == [previous])
                       delta(previous, commit, allowed)
                       previous = commit
                   delta(fixed, head, allowed)
-                  require(digest(head, "tests/u2-cases.json") == c["u2_cases_sha256"])
+              require(digest(head, "tests/u2-cases.json") == c["u2_cases_sha256"])
               require(digest(head, "requirements-dev.txt") == c["lock_sha256"])
               require(digest(head, "tests/u1-cases.json") == c["u1_cases_sha256"])
               print("CANDIDATE_INTEGRITY_OK")
@@ -153,18 +220,24 @@ jobs:
           PY
       - name: Prepare fixed dependencies and isolated tests
         id: run_tests
+        working-directory: ${{ runner.temp }}
+        env:
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: "0"
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          image=$(python3 -c 'import os,json; print(json.loads(os.environ["U2_RUN_CONFIG"])["image"])')
+          repo="$GITHUB_WORKSPACE/candidate"
+          test "$(git -C "$repo" rev-parse HEAD)" = "$CANDIDATE"
+          image=$(python3 -I -c 'import os,json; print(json.loads(os.environ["U2_RUN_CONFIG"])["image"])')
           root=$(mktemp -d "$RUNNER_TEMP/u2.XXXXXX")
           out="$RUNNER_TEMP/u2-evidence"
           mkdir -m 700 "$out" "$root/raw1" "$root/raw2"
           mkdir -p "$root/src" "$root/wheels" "$root/deps"
           export U2_ROOT="$root" U2_OUT="$out"
-          git archive HEAD | tar -xf - -C "$root/src"
-          python3 - <<'PY'
-          import hashlib, json, os, pathlib, re
+          git -C "$repo" archive HEAD | tar -xf - -C "$root/src"
+          python3 -I - <<'PY'
+          import ast, hashlib, json, os, pathlib, re
           def require(ok):
               if not ok:
                   raise ValueError()
@@ -182,13 +255,28 @@ jobs:
               require(isinstance(required, list) and all(set(x) == {"test_id","variant"} for x in required))
               wanted = {pair(x) for x in required}
               require(len(wanted) == len(required) and {x[0] for x in wanted} == supported)
+              entries = c["u2_assertions"]
+              require(isinstance(entries,list) and entries)
+              approved = {}
+              for item in entries:
+                  require(set(item) == {"nodeid","marker","path","line"})
+                  n, marker, path, line = (item[k] for k in ("nodeid","marker","path","line"))
+                  require(isinstance(n,str) and n not in approved and isinstance(marker,str)
+                          and re.fullmatch(r"U2_PRODUCT_[A-Z0-9_]{1,96}",marker))
+                  require(isinstance(path,str) and path in c["test_paths"]
+                          and path.startswith("tests/u2/") and path.endswith(".py"))
+                  require(type(line) is int and line > 0)
+                  source = ast.parse((root/"src"/path).read_text(encoding="utf-8"))
+                  require(sum(isinstance(a,ast.Assert) and a.lineno == line and isinstance(a.msg,ast.Constant)
+                              and a.msg.value == marker for a in ast.walk(source)) == 1)
+                  approved[n] = item
+              seen_markers = set()
               all_public = []
               for group in ("u1","u2"):
                   raw = (root/"src"/"tests"/(group+"-cases.json")).read_bytes()
                   require(0 < len(raw) <= 1024*1024)
                   observed = hashlib.sha256(raw).hexdigest()
-                  if group == "u1" or c["phase"] == "IMPLEMENT":
-                      require(observed == c[group+"_cases_sha256"])
+                  require(observed == c[group+"_cases_sha256"])
                   cases = json.loads(raw)
                   require(isinstance(cases, list) and cases)
                   if group == "u1":
@@ -214,11 +302,15 @@ jobs:
                       keys.add(key); pairs.add(p); nodes.add(n)
                       mark = row["red_assertion"]
                       if group == "u2":
-                          require(mark is None or (isinstance(mark,str) and re.fullmatch(r"U2_PRODUCT_[A-Z0-9_]{1,96}",mark)))
+                          require((mark is None and n not in approved) or
+                                  (n in approved and approved[n]["marker"] == mark))
+                          if mark is not None:
+                              seen_markers.add(n)
                       all_public.append({k:row[k] for k in ("test_id","variant","nodeid","classname","name")} | {"group":group,"red_expected":mark is not None})
                   (root/(group+"-fixed.json")).write_bytes(raw)
+              require(seen_markers == set(approved))
               (out/"cases.json").write_text(json.dumps(all_public,ensure_ascii=True),encoding="utf-8")
-          except (ValueError, TypeError, KeyError, AttributeError, OSError):
+          except (ValueError, TypeError, KeyError, AttributeError, OSError, SyntaxError):
               raise SystemExit("STOP_CASE_CONTRACT") from None
           PY
           # Only the approved public binary dependency closure may be downloaded.
@@ -235,27 +327,27 @@ jobs:
             --require-hashes --no-deps --target /deps -r /lock
           docker run --rm --pull=never --network none --cap-drop ALL --security-opt no-new-privileges \
             -v "$root/deps:/deps:ro" -e PYTHONPATH=/deps "$image" python -m pip check
-          python3 - <<'PY'
-          import datetime as dt,json,os
-          c=json.loads(os.environ["U2_RUN_CONFIG"])
-          if dt.datetime.now(dt.timezone.utc) >= dt.datetime.fromisoformat(c["expires_utc"]):
-              raise SystemExit("STOP_EXPIRED")
-          PY
-          set +e
           for group in 1 2; do
-            docker run --rm --pull=never --network none --cap-drop ALL --security-opt no-new-privileges \
+            remaining=$(python3 -I -c 'import datetime as dt,json,os; c=json.loads(os.environ["U2_RUN_CONFIG"]); print(int((dt.datetime.fromisoformat(c["expires_utc"])-dt.datetime.now(dt.timezone.utc)).total_seconds())-10)')
+            if [ "$remaining" -le 0 ]; then echo STOP_EXPIRED; exit 1; fi
+            container_name="u2-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$group"
+            rc=0
+            timeout --signal=TERM --kill-after=5s "$remaining" docker run --name "$container_name" --rm --pull=never --network none --cap-drop ALL --security-opt no-new-privileges \
               --read-only --tmpfs /tmp:rw,nosuid,size=128m --user "$(id -u):$(id -g)" \
               -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
               -e PYTHONPATH=/deps:/work/src:/work -w /work \
               -v "$root/src:/work:ro" -v "$root/deps:/deps:ro" -v "$root/raw$group:/out:rw" \
               "$image" python -m pytest -c /dev/null --rootdir=/work --confcutdir=/work/tests \
               -p no:cacheprovider -o xfail_strict=true -o junit_family=xunit2 \
-              --junitxml=/out/junit.xml "tests/u$group" >/dev/null 2>&1
-            rc=$?
+              --junitxml=/out/junit.xml "tests/u$group" >/dev/null 2>&1 || rc=$?
+            if [ "$rc" != 0 ] && [ "$rc" != 1 ]; then
+              docker rm -f "$container_name" >/dev/null 2>&1 || true
+              echo STOP_TEST_EXECUTION
+              exit 1
+            fi
             if [ "$group" = 1 ]; then export RC1="$rc"; else export RC2="$rc"; fi
           done
-          set -e
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import datetime as dt, hashlib, json, os, pathlib, re, stat, xml.etree.ElementTree as ET
           root = pathlib.Path(os.environ["U2_ROOT"])
           out = pathlib.Path(os.environ["U2_OUT"])
@@ -263,6 +355,7 @@ jobs:
           c = json.loads(raw)
           results = []
           hashes = {}
+          approved = {a["nodeid"]:a for a in c["u2_assertions"]}
           def require(ok):
               if not ok:
                   raise ValueError()
@@ -300,8 +393,7 @@ jobs:
                   group = "u"+str(number)
                   fixed = (root/(group+"-fixed.json")).read_bytes()
                   hashes[group] = hashlib.sha256(fixed).hexdigest()
-                  if group == "u1" or c["phase"] == "IMPLEMENT":
-                      require(hashes[group] == c[group+"_cases_sha256"])
+                  require(hashes[group] == c[group+"_cases_sha256"])
                   rows = json.loads(fixed)
                   expected = {(r["classname"],r["name"]):r for r in rows}
                   require(len(expected) == len(rows))
@@ -336,8 +428,13 @@ jobs:
                       failure = actual[key].find("failure")
                       msg = "" if failure is None else failure.get("message","")
                       marker = row["red_assertion"]
-                      marked = (group=="u2" and status=="failure" and marker is not None
-                                and "AssertionError" in msg and re.search(r"(?<![A-Z0-9_])"+re.escape(marker)+r"(?![A-Z0-9_])",msg))
+                      contract = approved.get(row["nodeid"]) if group=="u2" else None
+                      location = (contract["path"]+":"+str(contract["line"])+": AssertionError") if contract else ""
+                      body = "" if failure is None else (failure.text or "")
+                      marked = (group=="u2" and status=="failure" and contract is not None
+                                and marker == contract["marker"]
+                                and msg.split("\n",1)[0] == "AssertionError: "+marker
+                                and any(line in {location,"/work/"+location} for line in body.splitlines()))
                       if group=="u2" and c["phase"]=="RED" and marker is not None:
                           judgement = "INTENDED_RED" if marked else "STOP"
                       elif status=="passed":
@@ -357,7 +454,7 @@ jobs:
               if c["phase"] == "RED":
                   finish("RED_OBSERVED_MERGE_BLOCKED" if "INTENDED_RED" in states else "STOP_RED_NOT_ESTABLISHED")
               if "PRODUCT_ASSERTION_FAIL" in states:
-                  finish("PRODUCT_ASSERTION_FAIL")
+                  finish("LIMIT_REACHED" if os.environ["ROUND"] == "3" else "PRODUCT_ASSERTION_FAIL")
               require(states == {"EXPECTED_PASS"})
               finish("GREEN_OR_REGRESSION_CANDIDATE",True)
           except (ValueError,TypeError,KeyError,AttributeError,OSError,ET.ParseError,UnicodeError):
