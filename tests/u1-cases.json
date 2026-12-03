@@ -1,0 +1,426 @@
+[
+  {
+    "test_id": "AT-01",
+    "variant": "self-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_01_self_grades",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_01_self_grades",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-02",
+    "variant": "baseline",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_02_self_trend[baseline]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_02_self_trend[baseline]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-02",
+    "variant": "zero-and-same-day",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_02_self_trend[zero-and-same-day]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_02_self_trend[zero-and-same-day]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-08",
+    "variant": "s2-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_08_no_other_student_data[s2-grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_08_no_other_student_data[s2-grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-08",
+    "variant": "s3-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_08_no_other_student_data[s3-grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_08_no_other_student_data[s3-grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-08",
+    "variant": "absent-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_08_no_other_student_data[absent-grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_08_no_other_student_data[absent-grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-08",
+    "variant": "s2-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_08_no_other_student_data[s2-trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_08_no_other_student_data[s2-trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-08",
+    "variant": "s3-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_08_no_other_student_data[s3-trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_08_no_other_student_data[s3-trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-08",
+    "variant": "absent-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_08_no_other_student_data[absent-trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_08_no_other_student_data[absent-trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-11",
+    "variant": "self-student-list",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_11_student_list_only_self",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_11_student_list_only_self",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-none-students",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[none-students]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[none-students]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-none-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[none-grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[none-grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-none-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[none-trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[none-trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-fake-students",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[fake-students]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[fake-students]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-fake-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[fake-grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[fake-grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-fake-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[fake-trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[fake-trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-revoked-students",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[revoked-students]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[revoked-students]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-revoked-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[revoked-grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[revoked-grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-revoked-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[revoked-trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[revoked-trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-inactive-students",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[inactive-students]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[inactive-students]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-inactive-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[inactive-grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[inactive-grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "session-inactive-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_requires_current_session[inactive-trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_requires_current_session[inactive-trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "identity-spoof-students",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_client_cannot_choose_identity[students]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_client_cannot_choose_identity[students]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "identity-spoof-grades",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_client_cannot_choose_identity[grades]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_client_cannot_choose_identity[grades]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "identity-spoof-trend",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_client_cannot_choose_identity[trend]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_client_cannot_choose_identity[trend]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "validation-priority-no-cookie",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_authentication_and_authorization_precede_validation[no-cookie]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_authentication_and_authorization_precede_validation[no-cookie]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "validation-priority-fake-cookie",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_authentication_and_authorization_precede_validation[fake-cookie]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_authentication_and_authorization_precede_validation[fake-cookie]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "validation-priority-wrong-student",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_authentication_and_authorization_precede_validation[wrong-student]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_authentication_and_authorization_precede_validation[wrong-student]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "validation-priority-authorized-student",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_12_authentication_and_authorization_precede_validation[authorized-student]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_12_authentication_and_authorization_precede_validation[authorized-student]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-13",
+    "variant": "valid-login-cookie-digest-audit",
+    "nodeid": "tests/u1/test_authentication.py::test_at_13_valid_password_cookie_digest_and_audit",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_13_valid_password_cookie_digest_and_audit",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-13",
+    "variant": "wrong-password",
+    "nodeid": "tests/u1/test_authentication.py::test_at_13_login_failures_are_generic[wrong-password]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_13_login_failures_are_generic[wrong-password]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-13",
+    "variant": "unknown-login",
+    "nodeid": "tests/u1/test_authentication.py::test_at_13_login_failures_are_generic[unknown-login]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_13_login_failures_are_generic[unknown-login]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-13",
+    "variant": "inactive-account",
+    "nodeid": "tests/u1/test_authentication.py::test_at_13_login_failures_are_generic[inactive-account]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_13_login_failures_are_generic[inactive-account]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-13",
+    "variant": "relogin-revokes-old",
+    "nodeid": "tests/u1/test_authentication.py::test_at_13_relogin_issues_a_new_token_and_revokes_the_old_one",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_13_relogin_issues_a_new_token_and_revokes_the_old_one",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-14",
+    "variant": "just-before",
+    "nodeid": "tests/u1/test_authentication.py::test_at_14_expiration_is_absolute[just-before]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_14_expiration_is_absolute[just-before]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-14",
+    "variant": "at-expiry",
+    "nodeid": "tests/u1/test_authentication.py::test_at_14_expiration_is_absolute[at-expiry]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_14_expiration_is_absolute[at-expiry]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-14",
+    "variant": "after-expiry",
+    "nodeid": "tests/u1/test_authentication.py::test_at_14_expiration_is_absolute[after-expiry]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_14_expiration_is_absolute[after-expiry]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-14",
+    "variant": "logout-reuse",
+    "nodeid": "tests/u1/test_authentication.py::test_at_14_logout_clears_cookie_and_revokes_session",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_14_logout_clears_cookie_and_revokes_session",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-15",
+    "variant": "failure-boundary-known",
+    "nodeid": "tests/u1/test_authentication.py::test_at_15_five_failures_and_fifteen_minute_boundary[known]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_15_five_failures_and_fifteen_minute_boundary[known]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-15",
+    "variant": "failure-boundary-unknown",
+    "nodeid": "tests/u1/test_authentication.py::test_at_15_five_failures_and_fifteen_minute_boundary[unknown]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_15_five_failures_and_fifteen_minute_boundary[unknown]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-15",
+    "variant": "success-reset",
+    "nodeid": "tests/u1/test_authentication.py::test_at_15_success_resets_prior_failures",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_15_success_resets_prior_failures",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-15",
+    "variant": "concurrent-known",
+    "nodeid": "tests/u1/test_authentication.py::test_at_15_simultaneous_failures_serialize_per_login[known]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_15_simultaneous_failures_serialize_per_login[known]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-15",
+    "variant": "concurrent-unknown",
+    "nodeid": "tests/u1/test_authentication.py::test_at_15_simultaneous_failures_serialize_per_login[unknown]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_15_simultaneous_failures_serialize_per_login[unknown]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "invalid-subject",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_16_rejects_invalid_subject",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_16_rejects_invalid_subject",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "subject-sql-bind",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_16_subject_is_a_separate_sql_bind",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_16_subject_is_a_separate_sql_bind",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-17",
+    "variant": "student-role-consistency",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_17_seed_rejects_student_role_inconsistency",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_17_seed_rejects_student_role_inconsistency",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.seed"
+  },
+  {
+    "test_id": "AT-17",
+    "variant": "service-denial",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_17_student_role_inconsistency_denied_by_service",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_17_student_role_inconsistency_denied_by_service",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-18",
+    "variant": "grade-read",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_18_dependency_failure_is_safe_and_is_not_retried[grade-read]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_18_dependency_failure_is_safe_and_is_not_retried[grade-read]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-18",
+    "variant": "session-lookup",
+    "nodeid": "tests/u1/test_student_grade_access.py::test_at_18_dependency_failure_is_safe_and_is_not_retried[session-lookup]",
+    "classname": "tests.u1.test_student_grade_access",
+    "name": "test_at_18_dependency_failure_is_safe_and_is_not_retried[session-lookup]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-19",
+    "variant": "login-wrong-origin",
+    "nodeid": "tests/u1/test_authentication.py::test_at_19_rejects_origin_without_session_changes[login-wrong-origin]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_19_rejects_origin_without_session_changes[login-wrong-origin]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-19",
+    "variant": "login-missing-origin",
+    "nodeid": "tests/u1/test_authentication.py::test_at_19_rejects_origin_without_session_changes[login-missing-origin]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_19_rejects_origin_without_session_changes[login-missing-origin]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-19",
+    "variant": "logout-wrong-origin",
+    "nodeid": "tests/u1/test_authentication.py::test_at_19_rejects_origin_without_session_changes[logout-wrong-origin]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_19_rejects_origin_without_session_changes[logout-wrong-origin]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  },
+  {
+    "test_id": "AT-19",
+    "variant": "logout-missing-origin",
+    "nodeid": "tests/u1/test_authentication.py::test_at_19_rejects_origin_without_session_changes[logout-missing-origin]",
+    "classname": "tests.u1.test_authentication",
+    "name": "test_at_19_rejects_origin_without_session_changes[logout-missing-origin]",
+    "red_assertion": "U1_PRODUCT_MODULE_ABSENT: grade_management.app"
+  }
+]
