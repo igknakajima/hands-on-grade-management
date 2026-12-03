@@ -1,0 +1,377 @@
+name: U2 CI
+run-name: U2 ${{ inputs.candidate_sha }} round ${{ inputs.round }}
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Candidate commit SHA (public, not a secret)
+        required: true
+        type: string
+      go_id:
+        description: Approved execution identifier (public, not a secret)
+        required: true
+        type: string
+      round:
+        description: RED=0; IMPLEMENT=0..3
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: u2-ci-7
+  cancel-in-progress: false
+env:
+  U2_RUN_CONFIG: ${{ vars.U2_RUN_CONFIG }}
+  CANDIDATE: ${{ inputs.candidate_sha }}
+  GO_ID: ${{ inputs.go_id }}
+  ROUND: ${{ inputs.round }}
+  WORKFLOW_SHA: ${{ github.workflow_sha }}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Require approved main dispatch
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, re
+          def require(ok):
+              if not ok:
+                  raise ValueError()
+          def sha(x):
+              return isinstance(x, str) and re.fullmatch(r"[0-9a-f]{40}", x)
+          try:
+              c = json.loads(os.environ["U2_RUN_CONFIG"])
+              e = os.environ
+              require(e["GITHUB_REPOSITORY"] == "igknakajima/hands-on-grade-management")
+              require(e["GITHUB_EVENT_NAME"] == "workflow_dispatch" and e["GITHUB_REF"] == "refs/heads/main")
+              require(e["GITHUB_RUN_ATTEMPT"] == "1")
+              require(e["GITHUB_ACTOR"] == e["GITHUB_TRIGGERING_ACTOR"] == c["actor"])
+              require(c["branch"] == "feature/7-role-grade-analytics")
+              require(c["base"] == "566af93e1831af41200ca66a35b3becc914a625f")
+              require(sha(c["ci"]) and c["ci"] == e["GITHUB_SHA"] == e["WORKFLOW_SHA"])
+              require(sha(e["CANDIDATE"]))
+              require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", e["GO_ID"]) and e["GO_ID"] == c["go_id"])
+              require(c["phase"] in {"RED", "IMPLEMENT"} and type(c["max_corrections"]) is int and c["max_corrections"] == 3)
+              require(e["ROUND"] in ({"0"} if c["phase"] == "RED" else {"0","1","2","3"}))
+              start, end = (dt.datetime.fromisoformat(c[k]) for k in ("issued_utc","expires_utc"))
+              require(start.utcoffset() == end.utcoffset() == dt.timedelta(0))
+              require(start <= dt.datetime.now(dt.timezone.utc) < end <= start + dt.timedelta(minutes=180))
+              require(re.fullmatch(r"python:[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}", c["image"]))
+              for k in ("lock_sha256","u1_cases_sha256"):
+                  require(re.fullmatch(r"[0-9a-f]{64}", c[k]))
+              if c["phase"] == "IMPLEMENT":
+                  require(sha(c["fixed_test_sha"]) and c["fixed_test_tag"] == "u2-tests-v1")
+                  require(re.fullmatch(r"[0-9a-f]{64}", c["u2_cases_sha256"]))
+          except (ValueError, TypeError, KeyError, AttributeError):
+              raise SystemExit("STOP_INVALID_DISPATCH") from None
+          PY
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify candidate history and fixed inputs
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, hashlib, json, os, re, subprocess
+          def require(ok):
+              if not ok:
+                  raise ValueError()
+          def git(*args):
+              return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+          def tree(rev):
+              entries = {}
+              for row in git("ls-tree", "-r", "-z", rev).split(b"\0"):
+                  if row:
+                      meta, path = row.split(b"\t", 1)
+                      mode, typ, oid = meta.decode("ascii").split()
+                      require(typ == "blob" and mode in {"100644","100755"})
+                      entries[path.decode("utf-8")] = (mode, oid)
+              return entries
+          def delta(a, b, allowed, new_only=False, exact=False):
+              left, right = tree(a), tree(b)
+              changed = {p for p in left.keys() | right.keys() if left.get(p) != right.get(p)}
+              require(bool(changed) and changed <= allowed)
+              if exact:
+                  require(changed == allowed)
+              for p in changed:
+                  require(p in right)
+                  require((p not in left and right[p][0] == "100644") or
+                          (not new_only and p in left and left[p][0] == right[p][0]))
+          def paths(values, predicate):
+              require(isinstance(values, list) and values)
+              require(all(isinstance(p, str) and predicate(p) for p in values))
+              require(len(set(values)) == len(values))
+              return set(values)
+          def test_path(p):
+              return p == "tests/u2-cases.json" or bool(re.fullmatch(r"tests/u2/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+\.py", p))
+          def impl_path(p):
+              return p in {"src/grade_management/app.py","src/grade_management/repository.py","src/grade_management/seed.py"} or bool(re.fullmatch(r"db/u2/[A-Za-z0-9_]+\.sql", p))
+          def parents(rev):
+              return git("show", "-s", "--format=%P", rev).decode().strip().split()
+          def digest(rev, path):
+              return hashlib.sha256(git("show", rev+":"+path)).hexdigest()
+          try:
+              c = json.loads(os.environ["U2_RUN_CONFIG"])
+              head = os.environ["CANDIDATE"]
+              require(git("rev-parse", "HEAD").decode().strip() == head)
+              ref = "refs/heads/"+c["branch"]
+              require(git("ls-remote", "--exit-code", "origin", ref).decode().strip().split() == [head, ref])
+              require(dt.datetime.now(dt.timezone.utc) < dt.datetime.fromisoformat(c["expires_utc"]))
+              git("merge-base", "--is-ancestor", c["base"], c["ci"])
+              delta(c["base"], c["ci"], {".github/workflows/u2-ci.yml"}, new_only=True, exact=True)
+              tag1 = git("rev-parse", "refs/tags/u1-tests-v1^{commit}").decode().strip()
+              require(tag1 == "ae709d91ce1c11bdefe8e7d379706cef084ad6a9")
+              git("diff", "--exit-code", tag1, c["base"], "--", "tests", "requirements-dev.txt")
+              tp = paths(c["test_paths"], test_path)
+              require("tests/u2-cases.json" in tp and len(tp) >= 2)
+              if c["phase"] == "RED":
+                  require(paths(c["allow_paths"], test_path) == tp)
+                  require(parents(head) == [c["ci"]])
+                  delta(c["ci"], head, tp, new_only=True, exact=True)
+              else:
+                  fixed = c["fixed_test_sha"]
+                  require(git("rev-parse", "refs/tags/u2-tests-v1^{commit}").decode().strip() == fixed)
+                  require(parents(fixed) == [c["ci"]])
+                  delta(c["ci"], fixed, tp, new_only=True, exact=True)
+                  allowed = paths(c["allow_paths"], impl_path)
+                  chain = git("rev-list", "--reverse", fixed+".."+head).decode().split()
+                  require(len(chain) == int(os.environ["ROUND"])+1 and chain[-1] == head)
+                  previous = fixed
+                  for commit in chain:
+                      require(parents(commit) == [previous])
+                      delta(previous, commit, allowed)
+                      previous = commit
+                  delta(fixed, head, allowed)
+                  require(digest(head, "tests/u2-cases.json") == c["u2_cases_sha256"])
+              require(digest(head, "requirements-dev.txt") == c["lock_sha256"])
+              require(digest(head, "tests/u1-cases.json") == c["u1_cases_sha256"])
+              print("CANDIDATE_INTEGRITY_OK")
+          except (ValueError, TypeError, KeyError, IndexError, AttributeError, UnicodeError, subprocess.CalledProcessError):
+              raise SystemExit("STOP_INTEGRITY") from None
+          PY
+      - name: Prepare fixed dependencies and isolated tests
+        id: run_tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          image=$(python3 -c 'import os,json; print(json.loads(os.environ["U2_RUN_CONFIG"])["image"])')
+          root=$(mktemp -d "$RUNNER_TEMP/u2.XXXXXX")
+          out="$RUNNER_TEMP/u2-evidence"
+          mkdir -m 700 "$out" "$root/raw1" "$root/raw2"
+          mkdir -p "$root/src" "$root/wheels" "$root/deps"
+          export U2_ROOT="$root" U2_OUT="$out"
+          git archive HEAD | tar -xf - -C "$root/src"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re
+          def require(ok):
+              if not ok:
+                  raise ValueError()
+          def label(v):
+              return isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", v)
+          def pair(row):
+              require(isinstance(row, dict) and re.fullmatch(r"AT-[0-9]{2}", row["test_id"]) and label(row["variant"]))
+              return row["test_id"], row["variant"]
+          try:
+              c = json.loads(os.environ["U2_RUN_CONFIG"])
+              root = pathlib.Path(os.environ["U2_ROOT"])
+              out = pathlib.Path(os.environ["U2_OUT"])
+              supported = {"AT-03","AT-04","AT-05","AT-06","AT-07","AT-09","AT-10","AT-11","AT-12","AT-16","AT-18"}
+              required = c["required_u2_variants"]
+              require(isinstance(required, list) and all(set(x) == {"test_id","variant"} for x in required))
+              wanted = {pair(x) for x in required}
+              require(len(wanted) == len(required) and {x[0] for x in wanted} == supported)
+              all_public = []
+              for group in ("u1","u2"):
+                  raw = (root/"src"/"tests"/(group+"-cases.json")).read_bytes()
+                  require(0 < len(raw) <= 1024*1024)
+                  observed = hashlib.sha256(raw).hexdigest()
+                  if group == "u1" or c["phase"] == "IMPLEMENT":
+                      require(observed == c[group+"_cases_sha256"])
+                  cases = json.loads(raw)
+                  require(isinstance(cases, list) and cases)
+                  if group == "u1":
+                      require(len(cases) == 53)
+                  else:
+                      require({pair(x) for x in cases} == wanted)
+                  pairs, keys, nodes = set(), set(), set()
+                  for row in cases:
+                      require(set(row) == {"test_id","variant","nodeid","classname","name","red_assertion"})
+                      p = pair(row)
+                      n = row["nodeid"]
+                      require(isinstance(n, str) and 0 < len(n) <= 512)
+                      address, bracket, param = n.partition("[")
+                      parts = address.split("::")
+                      path = parts[0]
+                      require(len(parts) >= 2 and path.startswith("tests/"+group+"/") and path.endswith(".py"))
+                      require(all(label(x) and x not in {".",".."} for x in path.split("/")))
+                      require(all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", x) for x in parts[1:]))
+                      require(not bracket or (param.endswith("]") and label(param[:-1])))
+                      require((root/"src"/path).is_file())
+                      key = (".".join([path[:-3].replace("/", "."), *parts[1:-1]]), parts[-1]+bracket+param)
+                      require(key == (row["classname"],row["name"]) and key not in keys and p not in pairs and n not in nodes)
+                      keys.add(key); pairs.add(p); nodes.add(n)
+                      mark = row["red_assertion"]
+                      if group == "u2":
+                          require(mark is None or (isinstance(mark,str) and re.fullmatch(r"U2_PRODUCT_[A-Z0-9_]{1,96}",mark)))
+                      all_public.append({k:row[k] for k in ("test_id","variant","nodeid","classname","name")} | {"group":group,"red_expected":mark is not None})
+                  (root/(group+"-fixed.json")).write_bytes(raw)
+              (out/"cases.json").write_text(json.dumps(all_public,ensure_ascii=True),encoding="utf-8")
+          except (ValueError, TypeError, KeyError, AttributeError, OSError):
+              raise SystemExit("STOP_CASE_CONTRACT") from None
+          PY
+          # Only the approved public binary dependency closure may be downloaded.
+          docker pull --platform linux/amd64 "$image"
+          docker run --rm --pull=never --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$root/src/requirements-dev.txt:/lock:ro" -v "$root/wheels:/wheels:rw" \
+            "$image" python -m pip download --only-binary=:all: --require-hashes --no-deps \
+            --index-url https://pypi.org/simple --dest /wheels -r /lock
+          docker run --rm --pull=never --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$root/src/requirements-dev.txt:/lock:ro" -v "$root/wheels:/wheels:ro" -v "$root/deps:/deps:rw" \
+            "$image" python -m pip install --no-index --find-links=/wheels --only-binary=:all: \
+            --require-hashes --no-deps --target /deps -r /lock
+          docker run --rm --pull=never --network none --cap-drop ALL --security-opt no-new-privileges \
+            -v "$root/deps:/deps:ro" -e PYTHONPATH=/deps "$image" python -m pip check
+          python3 - <<'PY'
+          import datetime as dt,json,os
+          c=json.loads(os.environ["U2_RUN_CONFIG"])
+          if dt.datetime.now(dt.timezone.utc) >= dt.datetime.fromisoformat(c["expires_utc"]):
+              raise SystemExit("STOP_EXPIRED")
+          PY
+          set +e
+          for group in 1 2; do
+            docker run --rm --pull=never --network none --cap-drop ALL --security-opt no-new-privileges \
+              --read-only --tmpfs /tmp:rw,nosuid,size=128m --user "$(id -u):$(id -g)" \
+              -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
+              -e PYTHONPATH=/deps:/work/src:/work -w /work \
+              -v "$root/src:/work:ro" -v "$root/deps:/deps:ro" -v "$root/raw$group:/out:rw" \
+              "$image" python -m pytest -c /dev/null --rootdir=/work --confcutdir=/work/tests \
+              -p no:cacheprovider -o xfail_strict=true -o junit_family=xunit2 \
+              --junitxml=/out/junit.xml "tests/u$group" >/dev/null 2>&1
+            rc=$?
+            if [ "$group" = 1 ]; then export RC1="$rc"; else export RC2="$rc"; fi
+          done
+          set -e
+          python3 - <<'PY'
+          import datetime as dt, hashlib, json, os, pathlib, re, stat, xml.etree.ElementTree as ET
+          root = pathlib.Path(os.environ["U2_ROOT"])
+          out = pathlib.Path(os.environ["U2_OUT"])
+          raw = os.environ["U2_RUN_CONFIG"]
+          c = json.loads(raw)
+          results = []
+          hashes = {}
+          def require(ok):
+              if not ok:
+                  raise ValueError()
+          def finish(label, success=False):
+              proof = {"candidate_sha":os.environ["CANDIDATE"],"workflow_sha":os.environ["WORKFLOW_SHA"],
+                       "go_id":c["go_id"],"phase":c["phase"],"round":int(os.environ["ROUND"]),
+                       "run_id":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+                       "config_sha":hashlib.sha256(raw.encode()).hexdigest(),"cases_sha256":hashes,
+                       "pytest_exit":[int(os.environ["RC1"]),int(os.environ["RC2"])],
+                       "result":label,"case_results":results}
+              (out/"result.json").write_text(json.dumps(proof,ensure_ascii=True),encoding="utf-8")
+              with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+                  f.write("evidence_ready=true\n")
+              print(json.dumps(proof,ensure_ascii=True))
+              raise SystemExit(0 if success else 1)
+          def read_junit(folder):
+              limit = 8*1024*1024
+              fd = os.open(folder,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+              try:
+                  require(set(os.listdir(fd)) == {"junit.xml"})
+                  file = os.open("junit.xml",os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
+                  with os.fdopen(file,"rb") as f:
+                      s = os.fstat(f.fileno())
+                      require(stat.S_ISREG(s.st_mode) and s.st_nlink == 1 and 0 < s.st_size <= limit)
+                      data = f.read(limit+1)
+                      require(len(data) == s.st_size)
+              finally:
+                  os.close(fd)
+              xml = data.decode("utf-8")
+              require("<!DOCTYPE" not in xml.upper() and "<!ENTITY" not in xml.upper())
+              return ET.fromstring(xml)
+          try:
+              clean = ET.Element("testsuites")
+              for number in (1,2):
+                  group = "u"+str(number)
+                  fixed = (root/(group+"-fixed.json")).read_bytes()
+                  hashes[group] = hashlib.sha256(fixed).hexdigest()
+                  if group == "u1" or c["phase"] == "IMPLEMENT":
+                      require(hashes[group] == c[group+"_cases_sha256"])
+                  rows = json.loads(fixed)
+                  expected = {(r["classname"],r["name"]):r for r in rows}
+                  require(len(expected) == len(rows))
+                  doc = read_junit(root/("raw"+str(number)))
+                  suites = list(doc) if doc.tag == "testsuites" else [doc]
+                  require(bool(suites) and all(s.tag == "testsuite" for s in suites))
+                  nodes = [n for s in suites for n in s.findall("testcase")]
+                  actual = {(n.get("classname"),n.get("name")):n for n in nodes}
+                  require(len(actual) == len(nodes) == len(doc.findall(".//testcase")) and set(actual) == set(expected))
+                  outcomes = {}
+                  for suite in suites:
+                      counts = {"failures":0,"errors":0,"skipped":0}
+                      children = suite.findall("testcase")
+                      for node in children:
+                          require(all(ch.tag in {"failure","error","skipped","properties","system-out","system-err"} for ch in node))
+                          flags = [ch.tag for ch in node if ch.tag in {"failure","error","skipped"}]
+                          require(len(flags) <= 1)
+                          status = flags[0] if flags else "passed"
+                          outcomes[(node.get("classname"),node.get("name"))] = status
+                          if flags:
+                              counts[{"failure":"failures","error":"errors","skipped":"skipped"}[status]] += 1
+                      require(int(suite.attrib["tests"]) == len(children) and all(int(suite.attrib[k]) == v for k,v in counts.items()))
+                  cs = ET.SubElement(clean,"testsuite",name=group+"-sanitized",tests=str(len(rows)),
+                                     failures=str(sum(v=="failure" for v in outcomes.values())),
+                                     errors=str(sum(v=="error" for v in outcomes.values())),
+                                     skipped=str(sum(v=="skipped" for v in outcomes.values())))
+                  for key,row in expected.items():
+                      status = outcomes[key]
+                      node = ET.SubElement(cs,"testcase",classname=key[0],name=key[1])
+                      if status != "passed":
+                          ET.SubElement(node,status,message=status.upper())
+                      failure = actual[key].find("failure")
+                      msg = "" if failure is None else failure.get("message","")
+                      marker = row["red_assertion"]
+                      marked = (group=="u2" and status=="failure" and marker is not None
+                                and "AssertionError" in msg and re.search(r"(?<![A-Z0-9_])"+re.escape(marker)+r"(?![A-Z0-9_])",msg))
+                      if group=="u2" and c["phase"]=="RED" and marker is not None:
+                          judgement = "INTENDED_RED" if marked else "STOP"
+                      elif status=="passed":
+                          judgement = "EXPECTED_PASS"
+                      elif c["phase"]=="IMPLEMENT" and marked:
+                          judgement = "PRODUCT_ASSERTION_FAIL"
+                      else:
+                          judgement = "STOP"
+                      results.append({"group":group,"test_id":row["test_id"],"variant":row["variant"],"nodeid":row["nodeid"],"outcome":status,"judgement":judgement})
+                  require(int(os.environ["RC"+str(number)]) == (1 if "failure" in outcomes.values() else 0))
+                  require(not any(v in {"error","skipped"} for v in outcomes.values()))
+              ET.ElementTree(clean).write(out/"junit.xml",encoding="utf-8",xml_declaration=True)
+              require(dt.datetime.now(dt.timezone.utc) < dt.datetime.fromisoformat(c["expires_utc"]))
+              states = {r["judgement"] for r in results}
+              if "STOP" in states:
+                  finish("STOP_UNEXPECTED_RESULT")
+              if c["phase"] == "RED":
+                  finish("RED_OBSERVED_MERGE_BLOCKED" if "INTENDED_RED" in states else "STOP_RED_NOT_ESTABLISHED")
+              if "PRODUCT_ASSERTION_FAIL" in states:
+                  finish("PRODUCT_ASSERTION_FAIL")
+              require(states == {"EXPECTED_PASS"})
+              finish("GREEN_OR_REGRESSION_CANDIDATE",True)
+          except (ValueError,TypeError,KeyError,AttributeError,OSError,ET.ParseError,UnicodeError):
+              # Never publish partial or raw evidence on malformed reports.
+              raise SystemExit("STOP_MISSING_OR_INVALID_EVIDENCE") from None
+          PY
+      - name: Upload synthetic evidence
+        if: always() && steps.run_tests.outputs.evidence_ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u2-evidence-${{ inputs.candidate_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/u2-evidence/result.json
+            ${{ runner.temp }}/u2-evidence/cases.json
+            ${{ runner.temp }}/u2-evidence/junit.xml
+          if-no-files-found: error
+          retention-days: 7
