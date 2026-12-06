@@ -1,0 +1,474 @@
+[
+  {
+    "test_id": "AT-03",
+    "variant": "p1-s1-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_03_parent_trend[p1-s1-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_03_parent_trend[p1-s1-trend]",
+    "red_assertion": "U2_PRODUCT_AT03_PARENT_TREND"
+  },
+  {
+    "test_id": "AT-03",
+    "variant": "p1-s3-empty-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_03_parent_trend[p1-s3-empty-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_03_parent_trend[p1-s3-empty-trend]",
+    "red_assertion": "U2_PRODUCT_AT03_PARENT_TREND"
+  },
+  {
+    "test_id": "AT-04",
+    "variant": "t1-students",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_04_teacher_analytics[t1-students]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_04_teacher_analytics[t1-students]",
+    "red_assertion": "U2_PRODUCT_AT04_TEACHER_ANALYTICS"
+  },
+  {
+    "test_id": "AT-04",
+    "variant": "t1-s1-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_04_teacher_analytics[t1-s1-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_04_teacher_analytics[t1-s1-trend]",
+    "red_assertion": "U2_PRODUCT_AT04_TEACHER_ANALYTICS"
+  },
+  {
+    "test_id": "AT-04",
+    "variant": "t1-s2-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_04_teacher_analytics[t1-s2-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_04_teacher_analytics[t1-s2-trend]",
+    "red_assertion": "U2_PRODUCT_AT04_TEACHER_ANALYTICS"
+  },
+  {
+    "test_id": "AT-04",
+    "variant": "t1-s3-empty-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_04_teacher_analytics[t1-s3-empty-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_04_teacher_analytics[t1-s3-empty-trend]",
+    "red_assertion": "U2_PRODUCT_AT04_TEACHER_ANALYTICS"
+  },
+  {
+    "test_id": "AT-05",
+    "variant": "o1-students",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_05_operator_analytics[o1-students]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_05_operator_analytics[o1-students]",
+    "red_assertion": "U2_PRODUCT_AT05_OPERATOR_ANALYTICS"
+  },
+  {
+    "test_id": "AT-05",
+    "variant": "o1-s1-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_05_operator_analytics[o1-s1-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_05_operator_analytics[o1-s1-trend]",
+    "red_assertion": "U2_PRODUCT_AT05_OPERATOR_ANALYTICS"
+  },
+  {
+    "test_id": "AT-05",
+    "variant": "o1-s2-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_05_operator_analytics[o1-s2-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_05_operator_analytics[o1-s2-trend]",
+    "red_assertion": "U2_PRODUCT_AT05_OPERATOR_ANALYTICS"
+  },
+  {
+    "test_id": "AT-05",
+    "variant": "o1-s3-empty-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_05_operator_analytics[o1-s3-empty-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_05_operator_analytics[o1-s3-empty-trend]",
+    "red_assertion": "U2_PRODUCT_AT05_OPERATOR_ANALYTICS"
+  },
+  {
+    "test_id": "AT-06",
+    "variant": "k1-2026-excludes-pending-school-year",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_06_pass_rate_population[k1-2026-excludes-pending-school-year]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_06_pass_rate_population[k1-2026-excludes-pending-school-year]",
+    "red_assertion": "U2_PRODUCT_AT06_PASS_RATE_POPULATION"
+  },
+  {
+    "test_id": "AT-06",
+    "variant": "k1-2026-pending-to-fail",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_06_pass_rate_population[k1-2026-pending-to-fail]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_06_pass_rate_population[k1-2026-pending-to-fail]",
+    "red_assertion": "U2_PRODUCT_AT06_PASS_RATE_POPULATION"
+  },
+  {
+    "test_id": "AT-06",
+    "variant": "k1-2026-half-up",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_06_pass_rate_population[k1-2026-half-up]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_06_pass_rate_population[k1-2026-half-up]",
+    "red_assertion": "U2_PRODUCT_AT06_PASS_RATE_POPULATION"
+  },
+  {
+    "test_id": "AT-06",
+    "variant": "unknown-school",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_06_unknown_school",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_06_unknown_school",
+    "red_assertion": "U2_PRODUCT_AT06_UNKNOWN_SCHOOL"
+  },
+  {
+    "test_id": "AT-07",
+    "variant": "k2-2026-zero",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_07_distinct_rate_outcomes[k2-2026-zero]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_07_distinct_rate_outcomes[k2-2026-zero]",
+    "red_assertion": "U2_PRODUCT_AT07_DISTINCT_RATE_OUTCOMES"
+  },
+  {
+    "test_id": "AT-07",
+    "variant": "k3-2026-null",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_07_distinct_rate_outcomes[k3-2026-null]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_07_distinct_rate_outcomes[k3-2026-null]",
+    "red_assertion": "U2_PRODUCT_AT07_DISTINCT_RATE_OUTCOMES"
+  },
+  {
+    "test_id": "AT-07",
+    "variant": "k1-2025-all-passed",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_07_distinct_rate_outcomes[k1-2025-all-passed]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_07_distinct_rate_outcomes[k1-2025-all-passed]",
+    "red_assertion": "U2_PRODUCT_AT07_DISTINCT_RATE_OUTCOMES"
+  },
+  {
+    "test_id": "AT-09",
+    "variant": "p1-unlinked-s2-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_09_parent_denials[p1-unlinked-s2-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_09_parent_denials[p1-unlinked-s2-trend]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-09",
+    "variant": "p1-linked-s1-grades",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_09_parent_denials[p1-linked-s1-grades]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_09_parent_denials[p1-linked-s1-grades]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-09",
+    "variant": "p1-linked-s3-grades",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_09_parent_denials[p1-linked-s3-grades]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_09_parent_denials[p1-linked-s3-grades]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-09",
+    "variant": "p1-unlinked-s2-grades",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_09_parent_denials[p1-unlinked-s2-grades]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_09_parent_denials[p1-unlinked-s2-grades]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-09",
+    "variant": "p1-absent-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_09_parent_denials[p1-absent-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_09_parent_denials[p1-absent-trend]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-09",
+    "variant": "p1-absent-grades",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_09_parent_denials[p1-absent-grades]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_09_parent_denials[p1-absent-grades]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-09",
+    "variant": "guardian-link-removed-same-session",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_09_guardian_link_removed",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_09_guardian_link_removed",
+    "red_assertion": "U2_PRODUCT_AT09_GUARDIAN_LINK_REMOVED"
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "a1-pass-rates-forbidden",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_nonoperators_cannot_read_rates[a1-pass-rates-forbidden]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_nonoperators_cannot_read_rates[a1-pass-rates-forbidden]",
+    "red_assertion": "U2_PRODUCT_AT10_OPERATOR_ONLY_RATES"
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "p1-pass-rates-forbidden",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_nonoperators_cannot_read_rates[p1-pass-rates-forbidden]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_nonoperators_cannot_read_rates[p1-pass-rates-forbidden]",
+    "red_assertion": "U2_PRODUCT_AT10_OPERATOR_ONLY_RATES"
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "t1-pass-rates-forbidden",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_nonoperators_cannot_read_rates[t1-pass-rates-forbidden]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_nonoperators_cannot_read_rates[t1-pass-rates-forbidden]",
+    "red_assertion": "U2_PRODUCT_AT10_OPERATOR_ONLY_RATES"
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "t1-grades-forbidden",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_staff_denials[t1-grades-forbidden]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_staff_denials[t1-grades-forbidden]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "o1-grades-forbidden",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_staff_denials[o1-grades-forbidden]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_staff_denials[o1-grades-forbidden]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "t1-absent-grades",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_staff_denials[t1-absent-grades]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_staff_denials[t1-absent-grades]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "o1-absent-grades",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_staff_denials[o1-absent-grades]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_staff_denials[o1-absent-grades]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "t1-absent-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_staff_denials[t1-absent-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_staff_denials[t1-absent-trend]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "o1-absent-trend",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_staff_denials[o1-absent-trend]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_staff_denials[o1-absent-trend]",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-10",
+    "variant": "operator-to-teacher-same-session",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_10_operator_role_changed",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_10_operator_role_changed",
+    "red_assertion": "U2_PRODUCT_AT10_OPERATOR_ROLE_CHANGED"
+  },
+  {
+    "test_id": "AT-11",
+    "variant": "p1-related-student-list",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_11_role_student_lists[p1-related-student-list]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_11_role_student_lists[p1-related-student-list]",
+    "red_assertion": "U2_PRODUCT_AT11_ROLE_STUDENT_LISTS"
+  },
+  {
+    "test_id": "AT-11",
+    "variant": "t1-all-student-list",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_11_role_student_lists[t1-all-student-list]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_11_role_student_lists[t1-all-student-list]",
+    "red_assertion": "U2_PRODUCT_AT11_ROLE_STUDENT_LISTS"
+  },
+  {
+    "test_id": "AT-11",
+    "variant": "o1-all-student-list",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_11_role_student_lists[o1-all-student-list]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_11_role_student_lists[o1-all-student-list]",
+    "red_assertion": "U2_PRODUCT_AT11_ROLE_STUDENT_LISTS"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-session-none",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rates_require_current_session[rates-session-none]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rates_require_current_session[rates-session-none]",
+    "red_assertion": "U2_PRODUCT_AT12_RATES_REQUIRE_SESSION"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-session-fake",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rates_require_current_session[rates-session-fake]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rates_require_current_session[rates-session-fake]",
+    "red_assertion": "U2_PRODUCT_AT12_RATES_REQUIRE_SESSION"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-session-revoked",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rates_require_current_session[rates-session-revoked]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rates_require_current_session[rates-session-revoked]",
+    "red_assertion": "U2_PRODUCT_AT12_RATES_REQUIRE_SESSION"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-session-inactive",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rates_require_current_session[rates-session-inactive]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rates_require_current_session[rates-session-inactive]",
+    "red_assertion": "U2_PRODUCT_AT12_RATES_REQUIRE_SESSION"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-spoofed-operator-identity",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_client_identity_cannot_grant_operator_access",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_client_identity_cannot_grant_operator_access",
+    "red_assertion": "U2_PRODUCT_AT12_RATES_IGNORE_CLIENT_IDENTITY"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-invalid-year-no-cookie",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rate_validation_priority[rates-invalid-year-no-cookie]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rate_validation_priority[rates-invalid-year-no-cookie]",
+    "red_assertion": "U2_PRODUCT_AT12_RATE_VALIDATION_PRIORITY"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-invalid-year-fake-cookie",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rate_validation_priority[rates-invalid-year-fake-cookie]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rate_validation_priority[rates-invalid-year-fake-cookie]",
+    "red_assertion": "U2_PRODUCT_AT12_RATE_VALIDATION_PRIORITY"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-invalid-year-unauthorized",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rate_validation_priority[rates-invalid-year-unauthorized]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rate_validation_priority[rates-invalid-year-unauthorized]",
+    "red_assertion": "U2_PRODUCT_AT12_RATE_VALIDATION_PRIORITY"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "rates-invalid-year-authorized",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_rate_validation_priority[rates-invalid-year-authorized]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_rate_validation_priority[rates-invalid-year-authorized]",
+    "red_assertion": "U2_PRODUCT_AT12_RATE_VALIDATION_PRIORITY"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "removed-link-invalid-subject",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_removed_link_precedes_subject_validation",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_removed_link_precedes_subject_validation",
+    "red_assertion": "U2_PRODUCT_AT12_REMOVED_LINK_PRIORITY"
+  },
+  {
+    "test_id": "AT-12",
+    "variant": "changed-role-invalid-year",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_12_changed_role_precedes_year_validation",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_12_changed_role_precedes_year_validation",
+    "red_assertion": "U2_PRODUCT_AT12_CHANGED_ROLE_PRIORITY"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "parent-invalid-subject",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_16_parent_subject_validation",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_16_parent_subject_validation",
+    "red_assertion": "U2_PRODUCT_AT16_PARENT_SUBJECT_VALIDATION"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "parent-subject-sql-bind",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_16_parent_subject_is_bound",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_16_parent_subject_is_bound",
+    "red_assertion": "U2_PRODUCT_AT16_PARENT_SUBJECT_BIND"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "year-over-maximum",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_16_rate_input_validation[year-over-maximum]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_16_rate_input_validation[year-over-maximum]",
+    "red_assertion": "U2_PRODUCT_AT16_RATE_INPUT_VALIDATION"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "year-under-minimum",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_16_rate_input_validation[year-under-minimum]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_16_rate_input_validation[year-under-minimum]",
+    "red_assertion": "U2_PRODUCT_AT16_RATE_INPUT_VALIDATION"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "year-not-integer",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_16_rate_input_validation[year-not-integer]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_16_rate_input_validation[year-not-integer]",
+    "red_assertion": "U2_PRODUCT_AT16_RATE_INPUT_VALIDATION"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "malformed-school-id",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_16_rate_input_validation[malformed-school-id]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_16_rate_input_validation[malformed-school-id]",
+    "red_assertion": "U2_PRODUCT_AT16_RATE_INPUT_VALIDATION"
+  },
+  {
+    "test_id": "AT-16",
+    "variant": "school-and-year-sql-bind",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_16_rate_school_and_year_are_bound",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_16_rate_school_and_year_are_bound",
+    "red_assertion": "U2_PRODUCT_AT16_RATE_SCHOOL_YEAR_BIND"
+  },
+  {
+    "test_id": "AT-18",
+    "variant": "parent-grade-read",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_18_parent_grade_dependency",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_18_parent_grade_dependency",
+    "red_assertion": "U2_PRODUCT_AT18_PARENT_GRADE_DEPENDENCY"
+  },
+  {
+    "test_id": "AT-18",
+    "variant": "parent-session-lookup",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_18_parent_session_dependency",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_18_parent_session_dependency",
+    "red_assertion": null
+  },
+  {
+    "test_id": "AT-18",
+    "variant": "rates-application-read",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_18_rate_dependencies[rates-application-read]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_18_rate_dependencies[rates-application-read]",
+    "red_assertion": "U2_PRODUCT_AT18_RATE_DEPENDENCY"
+  },
+  {
+    "test_id": "AT-18",
+    "variant": "rates-session-lookup",
+    "nodeid": "tests/u2/test_role_grade_analytics.py::test_at_18_rate_dependencies[rates-session-lookup]",
+    "classname": "tests.u2.test_role_grade_analytics",
+    "name": "test_at_18_rate_dependencies[rates-session-lookup]",
+    "red_assertion": "U2_PRODUCT_AT18_RATE_DEPENDENCY"
+  }
+]
