@@ -121,6 +121,68 @@ def student_for_account(db, account_id):
     )
 
 
+def all_students(db):
+    return db.query(
+        """
+        SELECT student_id, display_name
+        FROM student
+        ORDER BY student_id
+        """,
+        {},
+    )
+
+
+def students_for_parent(db, account_id):
+    return db.query(
+        """
+        SELECT s.student_id, s.display_name
+        FROM guardianlink AS g
+        JOIN student AS s ON s.student_id = g.student_id
+        WHERE g.parent_account_id = %(account_id)s
+        ORDER BY s.student_id
+        """,
+        {"account_id": account_id},
+    )
+
+
+def student_exists(db, student_id):
+    return _single(
+        db,
+        """
+        SELECT student_id
+        FROM student
+        WHERE student_id = %(student_id)s
+        """,
+        {"student_id": student_id},
+    ) is not None
+
+
+def has_guardian_links(db, account_id):
+    return _single(
+        db,
+        """
+        SELECT parent_account_id
+        FROM guardianlink
+        WHERE parent_account_id = %(account_id)s
+        LIMIT 1
+        """,
+        {"account_id": account_id},
+    ) is not None
+
+
+def parent_can_view_student(db, account_id, student_id):
+    return _single(
+        db,
+        """
+        SELECT s.student_id
+        FROM guardianlink AS g
+        JOIN student AS s ON s.student_id = g.student_id
+        WHERE g.parent_account_id = %(account_id)s AND s.student_id = %(student_id)s
+        """,
+        {"account_id": account_id, "student_id": student_id},
+    ) is not None
+
+
 def grades_for_student(db, student_id):
     return db.query(
         """
@@ -144,4 +206,23 @@ def trend_for_student(db, student_id, subject):
         ORDER BY e.exam_date, g.exam_id
         """,
         {"student_id": student_id, "subject": subject},
+    )
+
+
+def pass_rate_counts(db, school_id, year):
+    """Return counts for a known school; an unknown school has no row."""
+    return _single(
+        db,
+        """
+        SELECT COUNT(a.result) FILTER (WHERE a.result = 'PASS') AS passed,
+               COUNT(a.result) AS decided
+        FROM school AS s
+        LEFT JOIN application AS a
+          ON a.school_id = s.school_id
+         AND a.exam_year = %(year)s
+         AND a.result IN ('PASS', 'FAIL')
+        WHERE s.school_id = %(school_id)s
+        GROUP BY s.school_id
+        """,
+        {"school_id": school_id, "year": year},
     )

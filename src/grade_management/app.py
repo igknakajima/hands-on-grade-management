@@ -1,7 +1,9 @@
-"""FastAPI entry point for the U1 student and authentication APIs."""
+"""FastAPI entry point for grade management and authentication."""
 
 import logging
+import re
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request, Response
@@ -17,6 +19,9 @@ from .auth import Authentication, AuthenticationError, SESSION_DURATION, utc_now
 
 _AUDIT = logging.getLogger(__name__)
 _SUBJECTS = frozenset({"数学", "英語"})
+_STAFF_ROLES = frozenset({"TEACHER", "OPERATOR"})
+_SCHOOL_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+_EXAM_YEAR = re.compile(r"[0-9]{4}")
 _COOKIE = "session"
 _COOKIE_ATTRIBUTES = {
     "path": "/",
@@ -124,7 +129,7 @@ async def _credentials(request):
 
 
 def create_app(*, db, clock, origin):
-    """Create the U1 ASGI app using the caller's DB adapter, UTC clock and origin."""
+    """Create the ASGI app using the caller's DB adapter, UTC clock and origin."""
     _check_origin_config(origin)
     auth = Authentication(db, clock)
     app = FastAPI(
@@ -144,8 +149,17 @@ def create_app(*, db, clock, origin):
         if request.headers.getlist("origin") != [origin]:
             raise _RequestError(403)
 
-    def own_student(request, target_id=None):
+    def current_account(request):
         account = auth.current_account(request.cookies.get(_COOKIE))
+        role, account_id = account["role"], account["account_id"]
+        # A changed role must not grant access while a role-specific link remains.
+        if role != "STUDENT" and repository.student_for_account(db, account_id) is not None:
+            raise _RequestError(403)
+        if role != "PARENT" and repository.has_guardian_links(db, account_id):
+            raise _RequestError(403)
+        return account
+
+    def own_student(account, target_id=None):
         if account["role"] != "STUDENT":
             raise _RequestError(403)
 
@@ -153,6 +167,30 @@ def create_app(*, db, clock, origin):
         if student is None or (target_id is not None and student["student_id"] != target_id):
             raise _RequestError(403)
         return student
+
+    def visible_students(account):
+        role = account["role"]
+        if role == "STUDENT":
+            return [own_student(account)]
+        if role == "PARENT":
+            return repository.students_for_parent(db, account["account_id"])
+        if role in _STAFF_ROLES:
+            return repository.all_students(db)
+        raise _RequestError(403)
+
+    def require_trend_access(account, student_id):
+        role = account["role"]
+        if role == "STUDENT":
+            own_student(account, student_id)
+            return
+        if role == "PARENT":
+            allowed = repository.parent_can_view_student(db, account["account_id"], student_id)
+        elif role in _STAFF_ROLES:
+            allowed = repository.student_exists(db, student_id)
+        else:
+            allowed = False
+        if not allowed:
+            raise _RequestError(403)
 
     @app.post("/api/login")
     async def login(request: Request):
@@ -178,24 +216,55 @@ def create_app(*, db, clock, origin):
 
     @app.get("/api/students")
     def students(request: Request):
-        student = own_student(request)
+        rows = visible_students(current_account(request))
         return {
             "students": [
-                {"student_id": student["student_id"], "display_name": student["display_name"]}
+                {"student_id": row["student_id"], "display_name": row["display_name"]}
+                for row in rows
             ]
         }
 
     @app.get("/api/students/{student_id}/grades")
     def grades(request: Request, student_id: str):
-        student = own_student(request, student_id)
+        student = own_student(current_account(request), student_id)
         return {"grades": repository.grades_for_student(db, student["student_id"])}
 
     @app.get("/api/students/{student_id}/trend")
     def trend(request: Request, student_id: str):
-        student = own_student(request, student_id)
+        require_trend_access(current_account(request), student_id)
         subjects = request.query_params.getlist("subject")
         if len(subjects) != 1 or subjects[0] not in _SUBJECTS:
             raise _RequestError(422)
-        return {"points": repository.trend_for_student(db, student["student_id"], subjects[0])}
+        return {"points": repository.trend_for_student(db, student_id, subjects[0])}
+
+    @app.get("/api/pass-rates")
+    def pass_rates(request: Request):
+        if current_account(request)["role"] != "OPERATOR":
+            raise _RequestError(403)
+
+        schools = request.query_params.getlist("school_id")
+        years = request.query_params.getlist("year")
+        if (
+            len(schools) != 1 or _SCHOOL_ID.fullmatch(schools[0]) is None
+            or len(years) != 1 or _EXAM_YEAR.fullmatch(years[0]) is None
+        ):
+            raise _RequestError(422)
+        school_id = schools[0]
+        year = int(years[0])
+        if not 1900 <= year <= 2100:
+            raise _RequestError(422)
+
+        counts = repository.pass_rate_counts(db, school_id, year)
+        if counts is None:
+            raise _RequestError(404)
+        passed, decided = counts["passed"], counts["decided"]
+        rate = None
+        if decided:
+            percent = Decimal(passed * 100) / decided
+            rate = float(percent.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+        return {
+            "school_id": school_id, "year": year, "passed": passed,
+            "decided": decided, "rate": rate,
+        }
 
     return app
